@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- ZORO mono — one-color version (green) — Z.ROOYAL -->
+  <g fill="none" stroke="#2bfb8f" stroke-width="3.2">
+    <rect x="8" y="8" width="104" height="104" rx="22"/>
+  </g>
+  <!-- شمشیرها -->
+  <g fill="#2bfb8f">
+    <path transform="rotate(-30 60 100)" d="M56.5 96 C55.8 86 55.6 62 56 36 L60 12 L64 36 C64.4 62 64.2 86 63.5 96 Z"/>
+    <path transform="rotate(30 60 100)" d="M56.5 96 C55.8 86 55.6 62 56 36 L60 12 L64 36 C64.4 62 64.2 86 63.5 96 Z"/>
+    <path d="M55.5 97 C54.6 85 54.4 58 55 30 L60 4 L65 30 C65.6 58 65.4 85 64.5 97 Z"/>
+  </g>
+  <!-- دسته‌ها -->
+  <g stroke="#2bfb8f" stroke-width="4" stroke-linecap="round">
+    <line x1="47" y1="91" x2="73" y2="91"/>
+    <line x1="60" y1="91" x2="60" y2="104"/>
+  </g>
+  <!-- شش‌ضلعی و Z -->
+  <polygon points="60,50 78.5,61 78.5,83 60,94 41.5,83 41.5,61" fill="#04120c" stroke="#2bfb8f" stroke-width="3.6"/>
+  <path d="M52.5 62.5 H67.5 L52.5 77.5 H67.5" fill="none" stroke="#2bfb8f" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

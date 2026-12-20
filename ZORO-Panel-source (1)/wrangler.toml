@@ -1,0 +1,16 @@
+name = "zoro-tunnel"
+main = "src/worker.js"
+compatibility_date = "2024-09-23"
+
+# ─── Cloudflare KV ────────────────────────────────────────────────
+# پنل ZORO تنظیمات، کاربران و نشست‌ها را در KV ذخیره می‌کند.
+# روش ۱ (دیپلوی با دکمه Deploy to Cloudflare): این فایل به‌صورت خودکار یک KV می‌سازد و نیازی به تغییر نیست.
+# روش ۲ (دیپلوی دستی با wrangler): اول دستور زیر را اجرا کن و id خروجی را جایگزین کن:
+#   wrangler kv namespace create ZORO_KV
+[[kv_namespaces]]
+binding = "ZORO_KV"
+id = "REPLACE_WITH_YOUR_KV_ID"
+
+# محدودیت‌های سازگاری برای تانل WebSocket
+[observability]
+enabled = true
