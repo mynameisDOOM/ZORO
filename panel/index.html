@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06090c">
+<title>ZORO Panel — Z.ROOYAL</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect x='2' y='2' width='116' height='116' rx='26' fill='%23081009'/%3E%3Cpath d='M53 38 H70 L50 82 H70' fill='none' stroke='%232bfb8f' stroke-width='11' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<!-- ═══════════════ ساخت اولیه (نصب) ═══════════════ -->
+<section id="screen-setup" class="screen" hidden>
+  <div class="auth-wrap">
+    <div class="glass auth-card">
+      <div class="auth-logo">
+        <svg viewBox="0 0 120 120" class="logo-svg" aria-hidden="true"><use href="#logo-def"/></svg>
+        <h1 class="brand-name">ZORO</h1>
+        <p class="brand-sub">پنل تانل شخصی — ساخته‌ی <b>Z.ROOYAL</b></p>
+      </div>
+      <div class="stepper">
+        <div class="step active" data-s="1"><span>۱</span><i>حساب مدیر</i></div>
+        <div class="step" data-s="2"><span>۲</span><i>تنظیمات پنل</i></div>
+        <div class="step" data-s="3"><span>۳</span><i>کلید API</i></div>
+      </div>
+
+      <!-- مرحله ۱: رمز مدیر -->
+      <div class="su-step" data-step="1">
+        <p class="hint">به‌عنوان اولین ورود، حساب مدیر پنل را خودت بساز. این اطلاعات فقط در Cloudflare KV خودت ذخیره می‌شود.</p>
+        <label class="field"><span>نام کاربری مدیر</span><input id="su-user" type="text" autocomplete="username" placeholder="admin" dir="ltr"></label>
+        <label class="field"><span>رمز عبور</span><input id="su-pass" type="password" autocomplete="new-password" placeholder="حداقل ۸ کاراکتر" dir="ltr"></label>
+        <div class="pass-meter"><div id="su-meter"></div><em id="su-meter-txt">—</em></div>
+        <label class="field"><span>تکرار رمز عبور</span><input id="su-pass2" type="password" autocomplete="new-password" dir="ltr"></label>
+      </div>
+
+      <!-- مرحله ۲: تنظیمات -->
+      <div class="su-step" data-step="2" hidden>
+        <p class="hint">این تنظیمات بعداً هم از بخش «تنظیمات» قابل تغییر است. همه به‌جز مسیر تانل اختیاری‌اند.</p>
+        <label class="field"><span>مسیر تانل WebSocket <i>(پیش‌فرض /tunnel)</i></span><input id="su-path" type="text" value="/tunnel" dir="ltr"></label>
+        <label class="field"><span>PROXY IP <i>(برای عبور از محدودیت سایت‌های پشت کلادفلر — اختیاری)</i></span><input id="su-proxyip" type="text" placeholder="مثلاً 104.16.160.3" dir="ltr"></label>
+        <label class="field"><span>آدرس ریپو گیت‌هاب <i>(برای گزارش آپدیت)</i></span><input id="su-repo" type="text" placeholder="https://github.com/YOUR-USERNAME/ZORO" dir="ltr"></label>
+        <div class="field-row">
+          <label class="field"><span>توکن ربات تلگرام <i>(اختیاری)</i></span><input id="su-tgToken" type="text" placeholder="123456:ABC-DEF..." dir="ltr"></label>
+          <label class="field"><span>شناسه چت تلگرام</span><input id="su-tgChat" type="text" placeholder="@yourchat یا -100..." dir="ltr"></label>
+        </div>
+        <p class="hint mini">با وارد کردن توکن تلگرام، پنل هنگام انتشار هر نسخه‌ی جدید به‌صورت خودکار به تو پیام «آپدیت کن» می‌دهد.</p>
+      </div>
+
+      <!-- مرحله ۳: کلید API -->
+      <div class="su-step" data-step="3" hidden>
+        <p class="hint">پنل برای تو یک کلید API یکتا ساخت. هر سیستم دیگری (ربات، سرور خودت، ابزار اتوماسیون) با این کلید می‌تواند <b>خودش اکانت بسازد</b>. فقط یک بار نمایش داده می‌شود — کپی کن!</p>
+        <div class="key-box"><code id="su-apikey" dir="ltr">—</code><button class="btn ghost sm" data-copy="#su-apikey">کپی</button></div>
+        <div class="key-box"><span class="k-label">لینک اشتراک:</span><code id="su-sublink" dir="ltr">—</code><button class="btn ghost sm" data-copy="#su-sublink">کپی</button></div>
+        <p class="hint mini">این کلید هر وقت بخواهی از «تنظیمات» قابل بازسازی است.</p>
+      </div>
+
+      <div class="auth-actions">
+        <button id="su-back" class="btn ghost" hidden>قبلی</button>
+        <button id="su-next" class="btn primary">بعدی</button>
+        <button id="su-finish" class="btn primary" hidden>ورود به پنل</button>
+      </div>
+      <p class="err" id="su-err"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ ورود ═══════════════ -->
+<section id="screen-login" class="screen" hidden>
+  <div class="auth-wrap">
+    <div class="glass auth-card narrow">
+      <div class="auth-logo">
+        <svg viewBox="0 0 120 120" class="logo-svg" aria-hidden="true"><use href="#logo-def"/></svg>
+        <h1 class="brand-name">ZORO</h1>
+        <p class="brand-sub">پنل تانل شخصی — ساخته‌ی <b>Z.ROOYAL</b></p>
+      </div>
+      <label class="field"><span>نام کاربری</span><input id="lg-user" type="text" autocomplete="username" dir="ltr"></label>
+      <label class="field"><span>رمز عبور</span><input id="lg-pass" type="password" autocomplete="current-password" dir="ltr"></label>
+      <button id="lg-btn" class="btn primary wide">ورود به پنل</button>
+      <p class="err" id="lg-err"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ پنل اصلی ═══════════════ -->
+<section id="screen-app" class="screen" hidden>
+  <svg width="0" height="0" style="position:absolute"><defs>
+    <g id="logo-def">
+      <rect x="2" y="2" width="116" height="116" rx="27" fill="#0a1410" stroke="#1d5c41" stroke-width="1.5"/>
+      <g transform="rotate(-30 60 100)"><path d="M56.5 96 C55.8 86 55.6 62 56 36 L60 12 L64 36 C64.4 62 64.2 86 63.5 96 Z" fill="#a8e6c9" opacity=".85"/><rect x="49.5" y="89" width="21" height="3.6" rx="1.8" fill="#2bfb8f"/></g>
+      <g transform="rotate(30 60 100)"><path d="M56.5 96 C55.8 86 55.6 62 56 36 L60 12 L64 36 C64.4 62 64.2 86 63.5 96 Z" fill="#a8e6c9" opacity=".85"/><rect x="49.5" y="89" width="21" height="3.6" rx="1.8" fill="#2bfb8f"/></g>
+      <path d="M55.5 97 C54.6 85 54.4 58 55 30 L60 4 L65 30 C65.6 58 65.4 85 64.5 97 Z" fill="#eafff4"/>
+      <rect x="47" y="89.5" width="26" height="4" rx="2" fill="#2bfb8f"/>
+      <rect x="57.3" y="93.5" width="5.4" height="13" rx="2.3" fill="#071b12"/>
+      <polygon points="60,50 78.5,61 78.5,83 60,94 41.5,83 41.5,61" fill="#04120c" stroke="#2bfb8f" stroke-width="2.8"/>
+      <path d="M52.5 62.5 H67.5 L52.5 77.5 H67.5" fill="none" stroke="#2bfb8f" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </defs></svg>
+
+  <header class="topbar glass">
+    <div class="brand">
+      <svg viewBox="0 0 120 120" class="logo-svg sm"><use href="#logo-def"/></svg>
+      <div><b class="brand-name">ZORO</b><small class="brand-maker">by Z.ROOYAL</small></div>
+    </div>
+    <div class="top-tools">
+      <span id="tb-ver" class="chip ver">v—</span>
+      <span id="tb-user" class="chip user">—</span>
+      <button id="btn-logout" class="btn ghost sm">خروج</button>
+    </div>
+  </header>
+
+  <div id="update-banner" class="update-banner" hidden>
+    <b id="ub-text"></b>
+    <div class="ub-actions">
+      <a id="ub-link" class="btn primary sm" target="_blank" rel="noopener">دانلود از گیت‌هاب</a>
+      <button id="ub-dismiss" class="btn ghost sm">بعداً</button>
+    </div>
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="dash">خانه</button>
+    <button class="tab" data-tab="users">کاربران</button>
+    <button class="tab" data-tab="tunnel">تانل</button>
+    <button class="tab" data-tab="scan">اسکنر IP</button>
+    <button class="tab" data-tab="set">تنظیمات</button>
+  </nav>
+
+  <main class="content">
+    <!-- ─── خانه ─── -->
+    <div class="view" data-view="dash">
+      <div class="stats-grid">
+        <div class="glass stat"><small>کل کاربران</small><b id="st-users">—</b><i>نفر</i></div>
+        <div class="glass stat ok"><small>فعال</small><b id="st-active">—</b><i>نفر</i></div>
+        <div class="glass stat warn"><small>رو به انقضا</small><b id="st-expiring">—</b><i>۷ روز آینده</i></div>
+        <div class="glass stat"><small>دریافت اشتراک</small><b id="st-sub">—</b><i>بار</i></div>
+      </div>
+      <div class="dash-row">
+        <div class="glass card">
+          <h3>راهنمای سریع</h3>
+          <ol class="guide">
+            <li>در تب «کاربران» یک اکانت بساز — پنل خودش UUID و کانفیگ می‌سازد.</li>
+            <li>کد کانفیگ یا QR را در کلاینت (v2rayNG / NekoBox / Streisand) ایمپورت کن.</li>
+            <li>در تب «اسکنر IP» یک آیپی تمیز پیدا کن و در تب «تانل» روی کانفیگ اعمالش کن.</li>
+            <li>لینک اشتراک را به کلاینت بده تا همه‌ی اکانت‌ها همیشه به‌روز باشند.</li>
+          </ol>
+        </div>
+        <div class="glass card">
+          <h3>وضعیت سیستم</h3>
+          <div class="kv-list">
+            <div><span>نسخه‌ی پنل</span><code id="dash-ver">—</code></div>
+            <div><span>دامنه‌ی ورکر</span><code id="dash-host" dir="ltr">—</code></div>
+            <div><span>مسیر تانل</span><code id="dash-path" dir="ltr">—</code></div>
+            <div><span>بررسی آپدیت</span><code id="dash-update">—</code></div>
+          </div>
+          <button id="dash-check-update" class="btn ghost sm">بررسی آپدیت الان</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── کاربران ─── -->
+    <div class="view" data-view="users" hidden>
+      <div class="toolbar">
+        <input id="us-search" type="search" placeholder="جستجوی نام…">
+        <select id="us-filter"><option value="all">همه</option><option value="ok">فعال</option><option value="soon">رو به انقضا</option><option value="expired">منقضی</option></select>
+        <button id="us-bulk" class="btn ghost">ساخت گروهی</button>
+        <button id="us-add" class="btn primary">+ اکانت جدید</button>
+      </div>
+      <div id="users-grid" class="users-grid"></div>
+    </div>
+
+    <!-- ─── تانل ─── -->
+    <div class="view" data-view="tunnel" hidden>
+      <div class="glass card">
+        <h3>مشخصات تانل</h3>
+        <p class="hint mini">تانل ZORO بر بستر WebSocket روی ورکر کلادفلر کار می‌کند — بدون VPS، بدون سرور اضافه.</p>
+        <div class="kv-list">
+          <div><span>دامنه (Address)</span><code id="tun-host" dir="ltr">—</code></div>
+          <div><span>پورت‌های TLS</span><code dir="ltr">443 / 2053 / 2083 / 2087 / 2096 / 8443</code></div>
+          <div><span>مسیر (Path)</span><code id="tun-path" dir="ltr">—</code></div>
+          <div><span>SNI / Host</span><code id="tun-sni" dir="ltr">—</code></div>
+          <div><span>PROXY IP</span><code id="tun-proxyip" dir="ltr">—</code></div>
+        </div>
+      </div>
+      <div class="glass card">
+        <h3>سازنده کانفیگ</h3>
+        <label class="field"><span>Endpoint <i>(دامنه ورکر یا آیپی تمیز اسکنر)</i></span>
+          <div class="row"><select id="tun-end-mode"><option value="domain">دامنه ورکر</option><option value="ip">آیپی تمیز</option></select>
+          <input id="tun-ip" type="text" placeholder="104.16.x.x" dir="ltr" hidden></div>
+        </label>
+        <label class="field"><span>پورت</span>
+          <select id="tun-port" dir="ltr"><option>443</option><option>2053</option><option>2083</option><option>2087</option><option>2096</option><option>8443</option></select>
+        </label>
+        <label class="field"><span>کاربر</span><select id="tun-user"></select></label>
+        <textarea id="tun-cfg" rows="3" dir="ltr" readonly spellcheck="false"></textarea>
+        <div class="row gap">
+          <button id="tun-copy" class="btn primary sm">کپی کانفیگ</button>
+          <button id="tun-qr" class="btn ghost sm">نمایش QR</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── اسکنر ─── -->
+    <div class="view" data-view="scan" hidden>
+      <div class="glass card">
+        <h3>اسکنر آیپی تمیز کلادفلر</h3>
+        <p class="hint mini">از داخل مرورگر خودت تست می‌کند: تأخیر، پاسخ TLS و کد کولو (دیتاسنتر) هر آیپی را می‌سنجد و تمیزترین‌ها را بالا می‌آورد.</p>
+        <div class="toolbar wrap">
+          <label class="inline-field"><span>تست‌های هم‌زمان</span><input id="sc-conc" type="number" min="1" max="32" value="12" dir="ltr"></label>
+          <label class="inline-field"><span>تعداد آیپی</span><select id="sc-count" dir="ltr"><option>30</option><option selected>60</option><option>120</option></select></label>
+          <button id="sc-start" class="btn primary">شروع اسکن</button>
+          <button id="sc-stop" class="btn ghost" disabled>توقف</button>
+        </div>
+        <div class="scan-progress"><div id="sc-bar"></div></div>
+        <p class="hint mini" id="sc-stat">آماده‌ی اسکن.</p>
+        <div class="table-wrap">
+          <table class="table" id="sc-table">
+            <thead><tr><th>#</th><th>آیپی</th><th>تأخیر</th><th>کولو</th><th>وضعیت</th><th></th></tr></thead>
+            <tbody id="sc-results"><tr><td colspan="6" class="empty">هنوز اسکنی انجام نشده.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── تنظیمات ─── -->
+    <div class="view" data-view="set" hidden>
+      <div class="glass card">
+        <h3>کلید API و اشتراک</h3>
+        <div class="key-box"><span class="k-label">کلید API:</span><code id="se-apikey" dir="ltr">—</code><button class="btn ghost sm" data-copy="#se-apikey">کپی</button><button id="se-api-regen" class="btn danger sm">بازسازی</button></div>
+        <div class="key-box"><span class="k-label">لینک اشتراک:</span><code id="se-sublink" dir="ltr">—</code><button class="btn ghost sm" data-copy="#se-sublink">کپی</button><button id="se-sub-reset" class="btn danger sm">بازنشانی</button></div>
+        <p class="hint mini">با کلید API هر ربات یا سرویس دیگری می‌تواند با هدر <code dir="ltr">X-API-Key</code> به‌صورت خودکار اکانت بسازد — مستندات در README گیت‌هاب.</p>
+      </div>
+      <div class="glass card">
+        <h3>تنظیمات عمومی</h3>
+        <div class="field-row">
+          <label class="field"><span>مسیر تانل</span><input id="se-path" type="text" dir="ltr"></label>
+          <label class="field"><span>PROXY IP</span><input id="se-proxyip" type="text" dir="ltr"></label>
+        </div>
+        <label class="field"><span>آدرس ریپو گیت‌هاب (منبع گزارش آپدیت)</span><input id="se-repo" type="text" dir="ltr"></label>
+        <div class="field-row">
+          <label class="field"><span>توکن ربات تلگرام</span><input id="se-tgToken" type="text" dir="ltr"></label>
+          <label class="field"><span>شناسه چت تلگرام</span><input id="se-tgChat" type="text" dir="ltr"></label>
+        </div>
+        <button id="se-save" class="btn primary">ذخیره تنظیمات</button>
+      </div>
+      <div class="glass card">
+        <h3>تغییر رمز مدیر</h3>
+        <label class="field"><span>رمز فعلی</span><input id="pw-old" type="password" dir="ltr"></label>
+        <div class="field-row">
+          <label class="field"><span>رمز جدید</span><input id="pw-new" type="password" dir="ltr"></label>
+          <label class="field"><span>تکرار رمز جدید</span><input id="pw-new2" type="password" dir="ltr"></label>
+        </div>
+        <button id="pw-save" class="btn primary">تغییر رمز</button>
+      </div>
+      <div class="glass card">
+        <h3>پشتیبان‌گیری</h3>
+        <p class="hint mini">خروجی JSON از تنظیمات و کاربران؛ برای انتقال پنل یا نگهداری.</p>
+        <div class="row gap">
+          <button id="bk-export" class="btn ghost">دریافت خروجی</button>
+          <label class="btn ghost file-btn">بازگردانی<input id="bk-import" type="file" accept=".json" hidden></label>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <nav class="bottom-nav" role="tablist">
+    <button class="tab active" data-tab="dash"><i>⌂</i><span>خانه</span></button>
+    <button class="tab" data-tab="users"><i>☰</i><span>کاربران</span></button>
+    <button class="tab" data-tab="tunnel"><i>⇋</i><span>تانل</span></button>
+    <button class="tab" data-tab="scan"><i>◉</i><span>اسکنر</span></button>
+    <button class="tab" data-tab="set"><i>⚙</i><span>تنظیمات</span></button>
+  </nav>
+</section>
+
+<!-- ═══════════════ مودال عمومی ═══════════════ -->
+<div id="modal" class="modal-back" hidden>
+  <div class="glass modal-card">
+    <header><h3 id="mo-title">—</h3><button id="mo-x" class="icon-btn">✕</button></header>
+    <div id="mo-body"></div>
+  </div>
+</div>
+<div id="toasts" class="toasts"></div>
+
+<script src="assets/qr.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
