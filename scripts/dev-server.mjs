@@ -79,6 +79,19 @@ async function handleApi(req, url) {
   if (p === '/api/public/version') return json({ ok: true, version: '1.0.0-dev', maker: 'Z.ROOYAL', latest: null, hasUpdate: false, updateUrl: '' });
   if (!authed(req, url)) return json({ error: 'unauthorized' }, 401);
 
+  /* رله‌ی Cloudflare API — مثل مسیر واقعی ورکر: فقط برای /accounts و با کلید پنل */
+  const rm = p.match(/^\/api\/relay(\/.+)$/);
+  if (rm && ['GET', 'POST', 'PUT', 'DELETE'].includes(m)) {
+    if (!rm[1].startsWith('/accounts')) return json({ error: 'مسیر رله فقط برای /accounts مجاز است' }, 403);
+    const h = new Headers();
+    const authz = req.headers.get('authorization');
+    if (authz) h.set('Authorization', authz);
+    const ct = req.headers.get('content-type');
+    if (ct) h.set('Content-Type', ct);
+    const rr = await fetch('https://api.cloudflare.com/client/v4' + rm[1], { method: m, headers: h, body: m === 'GET' ? undefined : await req.arrayBuffer() });
+    return new Response(await rr.text(), { status: rr.status, headers: { 'Content-Type': rr.headers.get('Content-Type') || 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' } });
+  }
+
   if (p === '/api/me') return json({ username: state.auth?.username || 'admin', version: '1.0.0-dev', maker: 'Z.ROOYAL' });
   if (p === '/api/settings' && m === 'GET') return json(state.settings);
   if (p === '/api/settings' && m === 'PUT') { Object.assign(state.settings, await req.json(), { apiKey: state.settings.apiKey, subToken: state.settings.subToken }); return json({ ok: true, settings: state.settings }); }
@@ -125,6 +138,16 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=u
 const server = createServer(async (req, res) => {
   const url = new URL(req.url, `http://127.0.0.1:${PORT}`);
   try {
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204, {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type,X-API-Key,Authorization',
+        'Access-Control-Max-Age': '86400',
+      });
+      res.end();
+      return;
+    }
     if (url.pathname.startsWith('/api/')) {
       const chunks = [];
       for await (const c of req) chunks.push(c);

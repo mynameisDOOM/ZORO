@@ -28,6 +28,7 @@ import { connect } from 'cloudflare:sockets';
 const ZORO_VERSION = '1.0.0';
 const MAKER = 'Z.ROOYAL';
 const SESSION_DAYS = 7;
+const CF_API_BASE = 'https://api.cloudflare.com/client/v4';  // رله‌ی /api/relay به اینجا وصل می‌شود
 const SESSION_COOKIE = 'zoro_s';
 
 /* کلیدهای KV */
@@ -228,7 +229,7 @@ function corsHeaders() {
   return {
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type,X-API-Key',
+    'Access-Control-Allow-Headers': 'Content-Type,X-API-Key,Authorization',
     'Access-Control-Max-Age': '86400',
     /* پنل شخصی است — به‌عنوان سرویس عمومی ایندکس نمی‌شود */
     'X-Robots-Tag': 'noindex, nofollow',
@@ -259,6 +260,36 @@ async function handleApi(request, env, ctx, url, settings) {
   const needAuth = (ok = ['session', 'key']) => {
     if (!auth || !ok.includes(auth)) throw new HttpError(401, auth ? 'دسترسی مجاز نیست' : 'ابتدا وارد شو');
   };
+
+  /* ── رله‌ی امن Cloudflare API (فقط با کلید API یا نشست پنل) ──
+     مرورگر نمی‌تواند مستقیم به api.cloudflare.com وصل شود (کلادفلر به
+     مرورگرها CORS نمی‌دهد)؛ سایت Pages درخواست‌هایش را از همین مسیر و از
+     داخل ورکرِ خودِ کاربر رد می‌کند. توکن کلادفلر در KV ذخیره نمی‌شود. */
+  const relayMatch = path.match(/^\/api\/relay(\/.+)$/);
+  if (relayMatch && ['GET', 'POST', 'PUT', 'DELETE'].includes(method)) {
+    needAuth();
+    const sub = relayMatch[1];
+    if (!sub.startsWith('/accounts')) throw new HttpError(403, 'مسیر رله فقط برای /accounts مجاز است');
+    const fwd = new Headers();
+    const authz = request.headers.get('Authorization');
+    if (authz) fwd.set('Authorization', authz);
+    const ct = request.headers.get('Content-Type');
+    if (ct) fwd.set('Content-Type', ct);
+    const rr = await fetch(CF_API_BASE + sub, {
+      method,
+      headers: fwd,
+      body: method === 'GET' ? undefined : await request.arrayBuffer(),
+    });
+    const txt = await rr.text();
+    return new Response(txt, {
+      status: rr.status,
+      headers: {
+        'Content-Type': rr.headers.get('Content-Type') || 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store',
+        ...corsHeaders(),
+      },
+    });
+  }
 
   /* ── عمومی ── */
   if (path === '/api/status' && method === 'GET') {

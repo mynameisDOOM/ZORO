@@ -215,6 +215,18 @@ footer b{color:var(--tx2)}
       <button class="btn p big" id="newBtn" style="margin-top:16px">ساخت پنل جدید</button>
     </div>
 
+    <div class="card">
+      <h2>بات تلگرام ZORO — راه مطمئن‌تر برای ساخت اولین پنل</h2>
+      <p class="sub">چون کلادفلر اتصال مستقیم مرورگر به API را بلاک می‌کند، بهترین راه ساخت اولین پنل، بات تلگرام است: درخواست‌ها از سمت سرور زده می‌شوند و مشکل CORS یا تحریم اصلاً پیش نمی‌آید — دقیقاً مثل بات‌های سازنده‌ی پنل با دکمه‌های شیشه‌ای.</p>
+      <div class="steps-mini">
+        <div><svg class="mini-ic"><use href="#i-phone"/></svg><span>در @BotFather یک بات می‌سازی</span></div>
+        <div><svg class="mini-ic"><use href="#i-box"/></svg><span>کد <b style="color:var(--tx)">bot/worker.js</b> ریپو را در یک ورکر paste می‌کنی</span></div>
+        <div><svg class="mini-ic"><use href="#i-key"/></svg><span>توکن کلادفلر را در چت می‌فرستی</span></div>
+        <div><svg class="mini-ic"><use href="#i-rocket"/></svg><span>پنل با نوار پیشرفت ساخته و آدرسش را می‌گیری</span></div>
+      </div>
+      <p class="note">راهنمای کامل ۵ قدمه: پوشه‌ی <b>bot</b> در ریپو (bot/README.md) · آپدیت و حذف پنل هم داخل چت با دکمه انجام می‌شود.</p>
+    </div>
+
     <details>
       <summary><svg class="ic"><use href="#i-key"/></svg> چطور توکن API بسازم؟ (۱ دقیقه)</summary>
       <div class="bd">
@@ -230,7 +242,7 @@ footer b{color:var(--tx2)}
           <li>توکن را کپی کن و در همین صفحه واردش کن.</li>
         </ol>
         <p style="margin-top:10px"><svg class="ic"><use href="#i-lock"/></svg> این توکن فقط روی همین دستگاه (حافظه‌ی مرورگر) ذخیره می‌شود و به هیچ سروری جز <code>api.cloudflare.com</code> فرستاده نمی‌شود. هر وقت خواستی از همین صفحه پاکش کن.</p>
-        <p style="margin-top:8px"><svg class="ic amber"><use href="#i-wifi-off"/></svg> <b style="color:var(--amber)">اگر موقع بررسی توکن پیام «اتصال برقرار نشد» دیدی:</b> این ربطی به مجوزهای توکن ندارد — اینترنتِ تو به <code dir="ltr">api.cloudflare.com</code> راه ندارد (تحریم یا فیلترینگ). با IP خارجی یا فیلترشکن صفحه را دوباره باز کن.</p>
+        <p style="margin-top:8px"><svg class="ic amber"><use href="#i-wifi-off"/></svg> <b style="color:var(--amber)">پیام «مرورگر اجازه‌ی اتصال مستقیم را ندارد» می‌بینی؟</b> این خطا طبیعی است: کلادفلر درخواست‌های مرورگر به API خودش را بلاک می‌کند (CORS) — با توکن درست، با اینترنت آزاد و با VPN هم همین است. راه‌حل: <b>بات تلگرام ZORO</b> (کارت پایین‌تر) یا «اتصال با رله‌ی پنل» در استپ ۱. ربطی به مجوزهای توکن ندارد؛ توکن را بساز و در بات استفاده کن.</p>
       </div>
     </details>
 
@@ -264,6 +276,16 @@ footer b{color:var(--tx2)}
       <div style="display:flex;gap:8px;align-items:center;margin-top:6px">
         <input type="checkbox" id="tokShow" style="accent-color:var(--ac)"><label for="tokShow" style="margin:0;font-size:12px">نمایش توکن</label>
       </div>
+      <details style="margin-top:10px">
+        <summary>⚙️ اتصال با «رله‌ی پنل» — برای عبور از بلاک CORS کلادفلر</summary>
+        <div class="bd">
+          <p>مرورگر اجازه‌ی اتصال مستقیم به <code>api.cloudflare.com</code> را ندارد (کلادفلر درخواست‌های مرورگر را بلاک می‌کند — هیچ ربطی به توکن، مجوز یا VPN ندارد). اگر یک پنل ZORO از قبل داری (دستی دیپلوی کرده‌ای یا با بات ساخته‌ای)، آدرس و کلید API همان پنل را بده تا همه‌ی درخواست‌های این سایت از داخل ورکرِ خودت به کلادفلر برسند. توکن کلادفلر هیچ‌جا ذخیره نمی‌شود.</p>
+          <label><b>آدرس پنل</b> — مثل https://zoro-panel.····.workers.dev</label>
+          <input class="inp mono" id="relayInp" type="url" placeholder="https://zoro-panel.xxx.workers.dev" spellcheck="false" dir="ltr">
+          <label><b>کلید API پنل</b> — <code>zr_...</code> (موقع نصب پنل داده شده؛ در تب تنظیمات پنل هم هست)</label>
+          <input class="inp mono" id="relayKeyInp" type="password" placeholder="zr_..." spellcheck="false">
+        </div>
+      </details>
       <div class="err" id="tokErr"></div>
       <div class="rowbtn">
         <button class="btn g" id="w1Back">بازگشت</button>
@@ -325,7 +347,7 @@ footer b{color:var(--tx2)}
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 const CF = 'https://api.cloudflare.com/client/v4';
-const LS = { tok:'zoro_deploy_token', repo:'zoro_deploy_repo', list:'zoro_deploy_list' };
+const LS = { tok:'zoro_deploy_token', repo:'zoro_deploy_repo', list:'zoro_deploy_list', relay:'zoro_deploy_relay', relayKey:'zoro_deploy_relaykey' };
 const DEMO = new URLSearchParams(location.search).has('demo');
 const SITE_VERSION = '1.0.0';
 
@@ -333,8 +355,10 @@ let S = {
   token: localStorage.getItem(LS.tok) || '',
   repo:  localStorage.getItem(LS.repo) || '',
   list:  JSON.parse(localStorage.getItem(LS.list) || '[]'),
+  relay: localStorage.getItem(LS.relay) || '',
+  relayKey: localStorage.getItem(LS.relayKey) || '',
 };
-const save = () => { localStorage.setItem(LS.tok, S.token); localStorage.setItem(LS.repo, S.repo); localStorage.setItem(LS.list, JSON.stringify(S.list)); };
+const save = () => { localStorage.setItem(LS.tok, S.token); localStorage.setItem(LS.repo, S.repo); localStorage.setItem(LS.relay, S.relay); localStorage.setItem(LS.relayKey, S.relayKey); localStorage.setItem(LS.list, JSON.stringify(S.list)); };
 const cmpVer = (a, b) => { const x = String(a||'').split('.').map(Number), y = String(b||'').split('.').map(Number); for (let i=0;i<3;i++){ if ((x[i]||0)!==(y[i]||0)) return (x[i]||0)-(y[i]||0); } return 0; };
 const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('show'); clearTimeout(e._t); e._t = setTimeout(()=>e.classList.remove('show'), 2400); };
 $('#vNum').textContent = SITE_VERSION;
@@ -366,18 +390,38 @@ async function cf(path, opts = {}) {
   if (DEMO) return demoCf(path, opts);
   const ctl = new AbortController();
   const to = setTimeout(() => ctl.abort(), 20000);
+  const parse = async r => {
+    let j; try { j = await r.json(); } catch { throw new Error('پاسخ نامعتبر از کلادفلر (' + r.status + ')'); }
+    if (!j.success) throw new Error((j.errors && j.errors[0] && j.errors[0].message) || ('خطای کلادفلر ' + r.status));
+    return j.result;
+  };
+  /* مسیر ۱ — رله از داخل ورکرِ پنل خودت: کلادفلر به مرورگرها CORS نمی‌دهد،
+     ولی ورکرِ خودت روی حساب کلادفلر است و از آن‌جا اتصال مستقیم بی‌ماند است. */
+  if (S.relay && S.relayKey) {
+    let rr;
+    try {
+      rr = await fetch(S.relay.replace(/\/+$/, '') + '/api/relay' + path, {
+        ...opts,
+        headers: { Authorization: 'Bearer ' + S.token, 'X-API-Key': S.relayKey, ...(opts.headers || {}) },
+        signal: ctl.signal,
+      });
+    } catch (e) {
+      clearTimeout(to);
+      throw new Error('__RELAY__ارتباط با پنل رله برقرار نشد (' + S.relay + '). پنل بالا است؟ کلید API پنل درست است؟ اگر پنل از کار افتاده، از بات تلگرام استفاده کن.');
+    }
+    clearTimeout(to);
+    return await parse(rr);
+  }
+  /* مسیر ۲ — مستقیم از مرورگر: کلادفلر CORS مرورگر را بلاک می‌کند و معمولاً همین‌جا خطا می‌دهد (با و بدون VPN). */
   let r;
   try {
     r = await fetch(CF + path, { ...opts, headers: { Authorization: 'Bearer ' + S.token, ...(opts.headers || {}) }, signal: ctl.signal });
   } catch (e) {
     clearTimeout(to);
-    /* خطای شبکه ≠ رد شدن توکن — پیام دقیق بده */
-    throw new Error('__NET__اتصال به api.cloudflare.com برقرار نشد. این ربطی به مجوزهای توکن ندارد — اینترنت تو این آدرس را باز نمی‌کند (تحریم یا فیلترینگ). با IP خارجی یا فیلترشکن، صفحه را دوباره باز کن و توکن را همان‌جا وارد کن.');
+    throw new Error('__CORS__مرورگر اجازه‌ی اتصال مستقیم به api.cloudflare.com را ندارد — کلادفلر درخواست‌های مرورگر را (CORS) بلاک می‌کند و این با توکن، مجوز یا VPN بی‌ربط است. دو راه‌حل: ۱) بات تلگرام ZORO — راهنمای کامل در صفحه‌ی اصلی. ۲) اگر یک پنل ZORO از قبل داری، در همین استپ «اتصال با رله‌ی پنل» را پر کن تا همه‌چیز از داخل ورکرِ خودت رد شود.');
   }
   clearTimeout(to);
-  let j; try { j = await r.json(); } catch { throw new Error('پاسخ نامعتبر از کلادفلر (' + r.status + ')'); }
-  if (!j.success) throw new Error((j.errors && j.errors[0] && j.errors[0].message) || ('خطای کلادفلر ' + r.status));
-  return j.result;
+  return await parse(r);
 }
 async function ghLatest(repo) {
   if (DEMO) return { tag:'1.0.0', url:'#' };
@@ -538,6 +582,7 @@ function startWizard() {
   $('#w3Title').textContent = '۳. در حال ساخت…';
   showError('#tokErr', null); showError('#w2Err', null); showError('#w3Err', null);
   $('#tokInp').value = S.token || '';
+  $('#relayInp').value = S.relay || ''; $('#relayKeyInp').value = S.relayKey || '';
   markStep(1);
   $('#w1').classList.remove('hide'); $('#w2').classList.add('hide'); $('#w3').classList.add('hide');
   show('v-wiz');
@@ -555,8 +600,11 @@ function guessRepo() {
 
 $('#w1Next').onclick = async () => {
   const tok = $('#tokInp').value.trim();
-  if (!tok) return showError('#tokErr', 'توکن را وارد کن');
-  S.token = tok; save();
+  S.relay = $('#relayInp').value.trim().replace(/\/+$/, '');
+  S.relayKey = $('#relayKeyInp').value.trim();
+  save();
+  if (!tok && !(S.relay && S.relayKey)) return showError('#tokErr', 'توکن را وارد کن — یا اگر پنل ZORO از قبل داری، اتصال با رله را پر کن');
+  if (!tok) return showError('#tokErr', 'توکن API کلادفلر هم لازم است — رله فقط مسیر عبور است، جایگزین توکن نیست');
   $('#w1Next').disabled = true; $('#w1Next').textContent = 'در حال بررسی…';
   try {
     const accts = await cf('/accounts');
@@ -570,7 +618,7 @@ $('#w1Next').onclick = async () => {
     $('#repoInp').value = S.repo || guessRepo();
   } catch (e) {
     const m = String(e.message || e);
-    if (m.startsWith('__NET__')) showError('#tokErr', m.slice(7));
+    if (m.startsWith('__CORS__') || m.startsWith('__RELAY__')) showError('#tokErr', m.replace(/^__\w+__/, ''));
     else showError('#tokErr', 'توکن رد شد: ' + m + ' — مطمئن شو سه مجوز لازم را دارد');
   }
   $('#w1Next').disabled = false; $('#w1Next').textContent = 'بررسی توکن';
