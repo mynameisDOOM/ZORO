@@ -11,6 +11,38 @@
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
 
+<!-- ═════════ اسپرایت آیکون‌ها و پرچم‌ها (SVG اختصاصی — بدون ایموجی) ═════════ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <!-- پرچم‌ها (viewBox 20×14) -->
+  <symbol id="fl-us" viewBox="0 0 20 14"><rect width="20" height="14" fill="#b22234"/><g fill="#fff"><rect y="1.1" width="20" height="1"/><rect y="3.1" width="20" height="1"/><rect y="5.1" width="20" height="1"/><rect y="7.1" width="20" height="1"/><rect y="9.1" width="20" height="1"/><rect y="11.1" width="20" height="1"/></g><rect width="9" height="6.2" fill="#3c3b6e"/></symbol>
+  <symbol id="fl-ca" viewBox="0 0 20 14"><rect width="20" height="14" fill="#fff"/><rect width="5" height="14" fill="#d52b1e"/><rect x="15" width="5" height="14" fill="#d52b1e"/><path d="M10 2.2 L10.9 5 L13.6 5.4 L11.5 7.3 L12.2 10.4 L10 8.9 L7.8 10.4 L8.5 7.3 L6.4 5.4 L9.1 5 Z" fill="#d52b1e"/></symbol>
+  <symbol id="fl-uk" viewBox="0 0 20 14"><rect width="20" height="14" fill="#012169"/><path d="M0 0 L20 14 M20 0 L0 14" stroke="#fff" stroke-width="2.6"/><path d="M0 0 L20 14 M20 0 L0 14" stroke="#c8102e" stroke-width="1"/><rect x="7.5" width="5" height="14" fill="#fff"/><rect y="4.5" width="20" height="5" fill="#fff"/><rect x="8.5" width="3" height="14" fill="#c8102e"/><rect y="5.5" width="20" height="3" fill="#c8102e"/></symbol>
+  <symbol id="fl-de" viewBox="0 0 20 14"><rect width="20" height="4.7" fill="#141414"/><rect y="4.7" width="20" height="4.6" fill="#dd0000"/><rect y="9.3" width="20" height="4.7" fill="#ffce00"/></symbol>
+  <symbol id="fl-nl" viewBox="0 0 20 14"><rect width="20" height="4.7" fill="#ae1c28"/><rect y="4.7" width="20" height="4.6" fill="#fff"/><rect y="9.3" width="20" height="4.7" fill="#21468b"/></symbol>
+  <symbol id="fl-fr" viewBox="0 0 20 14"><rect width="6.7" height="14" fill="#0055a4"/><rect x="6.7" width="6.6" height="14" fill="#fff"/><rect x="13.3" width="6.7" height="14" fill="#ef4135"/></symbol>
+  <symbol id="fl-tr" viewBox="0 0 20 14"><rect width="20" height="14" fill="#e30a17"/><circle cx="7.6" cy="7" r="3.6" fill="#fff"/><circle cx="8.6" cy="7" r="2.9" fill="#e30a17"/><path d="M12.7 7 L13.7 5.9 L14 7.3 L15.4 7 L14.6 8.2 L15.9 8.9 L14.4 9 L14.5 10.4 L13.6 9.3 L12.4 10 L13 8.7 L11.7 8 Z" fill="#fff"/></symbol>
+  <symbol id="fl-ae" viewBox="0 0 20 14"><rect width="20" height="4.7" fill="#00732f"/><rect y="4.7" width="20" height="4.6" fill="#fff"/><rect y="9.3" width="20" height="4.7" fill="#141414"/><rect width="5.5" height="14" fill="#ff0000"/></symbol>
+  <symbol id="fl-sg" viewBox="0 0 20 14"><rect width="20" height="14" fill="#fff"/><rect width="20" height="7" fill="#ed2939"/><circle cx="5.4" cy="3.5" r="2.1" fill="#fff"/><circle cx="6.3" cy="3.5" r="1.7" fill="#ed2939"/><circle cx="8.6" cy="2" r=".5" fill="#fff"/><circle cx="8.6" cy="5" r=".5" fill="#fff"/><circle cx="10.2" cy="3.5" r=".5" fill="#fff"/></symbol>
+  <symbol id="fl-jp" viewBox="0 0 20 14"><rect width="20" height="14" fill="#fff"/><circle cx="10" cy="7" r="3.7" fill="#bc002d"/></symbol>
+  <symbol id="fl-au" viewBox="0 0 20 14"><rect width="20" height="14" fill="#012169"/><g stroke="#fff" stroke-width="1.1"><path d="M0 0 L9 7 M9 0 L0 7"/><path d="M4.5 0 V7 M0 3.5 H9" stroke-width="1.6"/></g><path d="M4.5 0 V7 M0 3.5 H9" stroke="#c8102e" stroke-width=".8"/><g fill="#fff"><circle cx="14" cy="3" r=".9"/><circle cx="16.5" cy="6" r=".9"/><circle cx="12" cy="7.5" r=".7"/><circle cx="15" cy="10" r=".9"/><circle cx="13" cy="12" r=".5"/></g></symbol>
+  <symbol id="fl-auto" viewBox="0 0 20 14"><circle cx="10" cy="7" r="5.5" fill="none" stroke="#2bfb8f" stroke-width="1.2"/><ellipse cx="10" cy="7" rx="2.6" ry="5.5" fill="none" stroke="#2bfb8f" stroke-width=".9"/><path d="M4.7 5 H15.3 M4.7 9 H15.3" stroke="#2bfb8f" stroke-width=".9"/></symbol>
+  <!-- آیکون‌های نوبار (viewBox 24×24) -->
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 L12 4 L20 11 M6 10 V19 H18 V10"/><path d="M10 19 V14 H14 V19"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19 C3.5 15.5 6 14 9 14 C12 14 14.5 15.5 14.5 19"/><circle cx="16.5" cy="9" r="2.4"/><path d="M16 14.2 C18.8 14.4 20.5 15.8 20.5 18.5"/></symbol>
+  <symbol id="i-tunnel" viewBox="0 0 24 24"><path d="M4 8 H17 M17 8 L14 5 M17 8 L14 11"/><path d="M20 16 H7 M7 16 L10 13 M7 16 L10 19"/></symbol>
+  <symbol id="i-radar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><path d="M12 12 L17.5 6.5 M12 4 A8 8 0 0 1 20 12"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M5 8 H2 M9 8 H22 M5 16 H2 M9 16 H22"/><circle cx="7" cy="8" r="2"/><circle cx="7" cy="16" r="2"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16 V11 A6 6 0 0 1 18 11 V16 L20 18 H4 Z"/><path d="M10 21 A2.2 2.2 0 0 0 14 21"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><ellipse cx="12" cy="12" rx="3.5" ry="8"/><path d="M4.5 9 H19.5 M4.5 15 H19.5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 L19 6 V11 C19 16 16 19.5 12 21 C8 19.5 5 16 5 11 V6 Z"/><path d="M9 11.5 L11.2 13.8 L15.5 9.5"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="14" r="4"/><path d="M11 11 L20 4 M16.5 6.5 L19 9 M14 8.5 L16.5 11"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M4 8 L12 4 L20 8 V16 L12 20 L4 16 Z M4 8 L12 12 L20 8 M12 12 V20"/></symbol>
+  <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M12 3 C15 5 17 9 16 13 L12 17 L8 13 C7 9 9 5 12 3 Z"/><circle cx="12" cy="9.5" r="1.8"/><path d="M8.5 15.5 L6 20 L9.5 18.5 M15.5 15.5 L18 20 L14.5 18.5"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.4"/><path d="M10.5 18.5 H13.5"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M4.5 11 A7.5 7.5 0 0 1 18.5 8 M19.5 13 A7.5 7.5 0 0 1 5.5 16"/><path d="M18.5 3.5 V8 H14 M5.5 20.5 V16 H10"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5.5" y="10" width="13" height="10" rx="2"/><path d="M8.5 10 V7.5 A3.5 3.5 0 0 1 15.5 7.5 V10"/><circle cx="12" cy="15" r="1.3"/></symbol>
+</defs></svg>
+
 <!-- ═══════════════ ساخت اولیه (نصب) ═══════════════ -->
 <section id="screen-setup" class="screen" hidden>
   <div class="auth-wrap">
@@ -111,7 +143,7 @@
   </header>
 
   <div id="update-banner" class="update-banner" hidden>
-    <b id="ub-text"></b>
+    <b id="ub-text" style="display:flex;align-items:center;gap:.5rem"><svg class="bell-ic"><use href="#i-bell"/></svg><span id="ub-msg"></span></b>
     <div class="ub-actions">
       <a id="ub-link" class="btn primary sm" target="_blank" rel="noopener">دانلود از گیت‌هاب</a>
       <button id="ub-dismiss" class="btn ghost sm">بعداً</button>
@@ -172,8 +204,14 @@
     <!-- ─── تانل ─── -->
     <div class="view" data-view="tunnel" hidden>
       <div class="glass card">
+        <h3>منطقه‌ی خروج تانل</h3>
+        <p class="hint mini">خروج واقعی را نزدیک‌ترین دیتاسنتر کلادفلر تعیین می‌کند؛ با انتخاب منطقه، اسکنر آیپی‌هایی را اولویت می‌دهد که خروجشان در همان کشور است و در جدول اسکنر هم پرچم همان کشور را می‌بینی.</p>
+        <div id="region-grid" class="region-grid"></div>
+        <p class="hint mini" id="region-now" style="margin-top:.7rem">—</p>
+      </div>
+      <div class="glass card">
         <h3>مشخصات تانل</h3>
-        <p class="hint mini">تانل ZORO بر بستر WebSocket روی ورکر کلادفلر کار می‌کند — بدون VPS، بدون سرور اضافه.</p>
+        <p class="hint mini">تانل ZORO بر بستر WebSocket روی ورکر کلادفلر کار می‌کند — بدون VPS، بدون سرور اضافه. این پنل شخصی تو است و فقط برای استفاده‌ی خودت، مطابق قوانین Cloudflare.</p>
         <div class="kv-list">
           <div><span>دامنه (Address)</span><code id="tun-host" dir="ltr">—</code></div>
           <div><span>پورت‌های TLS</span><code dir="ltr">443 / 2053 / 2083 / 2087 / 2096 / 8443</code></div>
@@ -210,6 +248,7 @@
           <label class="inline-field"><span>تعداد آیپی</span><select id="sc-count" dir="ltr"><option>30</option><option selected>60</option><option>120</option></select></label>
           <button id="sc-start" class="btn primary">شروع اسکن</button>
           <button id="sc-stop" class="btn ghost" disabled>توقف</button>
+          <label class="inline-field"><span>فیلتر منطقه</span><select id="sc-filter"><option value="all">همه</option></select></label>
         </div>
         <div class="scan-progress"><div id="sc-bar"></div></div>
         <p class="hint mini" id="sc-stat">آماده‌ی اسکن.</p>
@@ -264,11 +303,11 @@
   </main>
 
   <nav class="bottom-nav" role="tablist">
-    <button class="tab active" data-tab="dash"><i>⌂</i><span>خانه</span></button>
-    <button class="tab" data-tab="users"><i>☰</i><span>کاربران</span></button>
-    <button class="tab" data-tab="tunnel"><i>⇋</i><span>تانل</span></button>
-    <button class="tab" data-tab="scan"><i>◉</i><span>اسکنر</span></button>
-    <button class="tab" data-tab="set"><i>⚙</i><span>تنظیمات</span></button>
+    <button class="tab active" data-tab="dash"><svg class="nav-ic"><use href="#i-home"/></svg><span>خانه</span></button>
+    <button class="tab" data-tab="users"><svg class="nav-ic"><use href="#i-users"/></svg><span>کاربران</span></button>
+    <button class="tab" data-tab="tunnel"><svg class="nav-ic"><use href="#i-tunnel"/></svg><span>تانل</span></button>
+    <button class="tab" data-tab="scan"><svg class="nav-ic"><use href="#i-radar"/></svg><span>اسکنر</span></button>
+    <button class="tab" data-tab="set"><svg class="nav-ic"><use href="#i-gear"/></svg><span>تنظیمات</span></button>
   </nav>
 </section>
 

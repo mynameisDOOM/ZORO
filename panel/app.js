@@ -219,6 +219,7 @@ async function loadSettings() {
   $('#se-repo').value = s.repoUrl || '';
   $('#se-tgToken').value = s.telegramToken || '';
   $('#se-tgChat').value = s.telegramChat || '';
+  renderRegionPicker();
   refreshUserSelect();
   buildTunnelCfg();
 }
@@ -243,7 +244,7 @@ async function loadUpdate() {
     $('#dash-update').textContent = d.hasUpdate ? `نسخه‌ی جدید v${d.latest} موجود است` : 'به‌روز ✓';
     const dismissed = localStorage.getItem('zoro-dismiss-' + d.latest);
     if (d.hasUpdate && !dismissed) {
-      $('#ub-text').textContent = `🔔 نسخه‌ی جدید ZORO (v${d.latest}) منتشر شده — برای امنیت و فیچرهای جدید آپدیت کن`;
+      $('#ub-msg').textContent = `نسخه‌ی جدید ZORO (v${d.latest}) منتشر شده — برای امنیت و فیچرهای جدید آپدیت کن`;
       $('#ub-link').href = d.url || 'https://github.com';
       $('#update-banner').hidden = false;
     }
@@ -267,6 +268,53 @@ function switchTab(name) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 $$('.tab').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+
+/* ── منطقه‌ی خروج + پرچم‌ها (SVG اختصاصی — بدون ایموجی) ── */
+const REGIONS = [
+  { id: 'auto', fa: 'خودکار (نزدیک‌ترین)' },
+  { id: 'us', fa: 'آمریکا' }, { id: 'ca', fa: 'کانادا' }, { id: 'uk', fa: 'بریتانیا' },
+  { id: 'de', fa: 'آلمان' }, { id: 'nl', fa: 'هلند' }, { id: 'fr', fa: 'فرانسه' },
+  { id: 'tr', fa: 'ترکیه' }, { id: 'ae', fa: 'امارات' }, { id: 'sg', fa: 'سنگاپور' },
+  { id: 'jp', fa: 'ژاپن' }, { id: 'au', fa: 'استرالیا' },
+];
+const faRegion = id => (REGIONS.find(r => r.id === id) || REGIONS[0]).fa;
+const COLO_COUNTRY = {
+  IAD:'us', ORD:'us', DFW:'us', LAX:'us', ATL:'us', DEN:'us', SEA:'us', EWR:'us', SJC:'us', MIA:'us', JFK:'us', IAH:'us', PHX:'us', MSP:'us', DTW:'us', SLC:'us', BOS:'us', MCI:'us', PDX:'us', LAS:'us', BWI:'us', CLT:'us', CMH:'us', IND:'us', MKE:'us', MCO:'us', PHL:'us', PIT:'us', RDU:'us', SMF:'us', TPA:'us', ONT:'us', SNA:'us', SAN:'us', AUS:'us', BDL:'us', MEM:'us', MSY:'us', OKC:'us', RIC:'us', ABQ:'us', BOI:'us', BUF:'us', OMA:'us', JAX:'us', BNA:'us', CVG:'us', CLE:'us', STL:'us', MMU:'us', TEB:'us', FNT:'us', GRR:'us', ICT:'us', LIT:'us', DSM:'us', FAR:'us', GTF:'us', HIO:'us', RNO:'us', RDM:'us', TUS:'us', VPS:'us', ORF:'us', CHS:'us', GSP:'us', SAV:'us', BHM:'us', LBB:'us', ELP:'us', DCA:'us', XNA:'us', LSE:'us', CWA:'us', EAU:'us', DLH:'us', FSD:'us',
+  YYZ:'ca', YVR:'ca', YOW:'ca', YUL:'ca', YEG:'ca', YWG:'ca', YHZ:'ca', YYC:'ca',
+  LHR:'uk', MAN:'uk', EDI:'uk', GLA:'uk', BHX:'uk', LPL:'uk', NCL:'uk', SOU:'uk',
+  FRA:'de', HAM:'de', DRS:'de', STR:'de', MUC:'de', DUS:'de', CGN:'de', TXL:'de',
+  AMS:'nl', EIN:'nl',
+  MRS:'fr', CDG:'fr', LYS:'fr', TLS:'fr', NCE:'fr', BOD:'fr',
+  IST:'tr',
+  DXB:'ae', FJR:'ae',
+  SIN:'sg',
+  NRT:'jp', KIX:'jp',
+  SYD:'au', MEL:'au', BNE:'au', PER:'au', ADL:'au',
+};
+const flagSvg = (cc, cls = 'flag-ic') => cc ? `<svg class="${cls}"><use href="#fl-${cc}"/></svg>` : '';
+
+/* ── انتخابگر منطقه‌ی خروج ── */
+function renderRegionPicker() {
+  const grid = $('#region-grid');
+  if (!grid) return;
+  const cur = state.settings?.exitRegion || 'auto';
+  grid.innerHTML = REGIONS.map(r => `
+    <button class="region-btn ${r.id === cur ? 'active' : ''}" data-region="${r.id}">
+      <svg class="flag-ic"><use href="#fl-${r.id}"/></svg><span>${r.fa}</span>
+    </button>`).join('');
+  $$('#region-grid .region-btn').forEach(b => b.onclick = async () => {
+    const id = b.dataset.region;
+    try {
+      await api('/api/settings', { method: 'PUT', body: { exitRegion: id } });
+      state.settings.exitRegion = id;
+      renderRegionPicker();
+      toast(`منطقه‌ی خروج: ${faRegion(id)} — در اسکنر اعمال شد`);
+    } catch {}
+  });
+  $('#region-now').textContent = cur === 'auto'
+    ? 'فعلاً «خودکار» است — اسکنر بهترین آیپی را بدون توجه به کشور انتخاب می‌کند.'
+    : `فعلاً روی «${faRegion(cur)}» است — اسکنر اول آیپی‌های این کشور را پیشنهاد می‌دهد.`;
+}
 
 /* ── ساخت URI ── */
 function subUrl() { return `${location.origin}/sub/${state.settings.subToken}`; }
@@ -440,18 +488,52 @@ async function probeIp(ip, port) {
     return { ip, ms, colo: m ? m[1] : '?', loc: loc ? loc[1] : '?' };
   } catch { clearTimeout(to); return null; }
 }
+function renderScanResults() {
+  const results = state.scan.results || [];
+  const tbody = $('#sc-results');
+  const filter = $('#sc-filter').value;
+  // گزینه‌های فیلتر بر اساس کشورهای پیدا‌شده
+  const countries = [...new Set(results.map(r => COLO_COUNTRY[r.colo]).filter(Boolean))];
+  const sel = $('#sc-filter');
+  const keep = sel.value;
+  sel.innerHTML = '<option value="all">همه</option>' + countries.map(c => `<option value="${c}">${faRegion(c)}</option>`).join('');
+  sel.value = [...sel.options].some(o => o.value === keep) ? keep : 'all';
+  const shown = sel.value === 'all' ? results : results.filter(r => COLO_COUNTRY[r.colo] === sel.value);
+  if (!results.length) { tbody.innerHTML = `<tr><td colspan="6" class="empty">آیپی تمیزی پیدا نشد — دوباره با تعداد بیشتر تست کن.</td></tr>`; return; }
+  if (!shown.length) { tbody.innerHTML = `<tr><td colspan="6" class="empty">از این اسکن، آیپیِ ${faRegion(sel.value)} پیدا نشد — منطقه را «خودکار» بگذار یا دوباره اسکن کن.</td></tr>`; return; }
+  tbody.innerHTML = shown.map((r, i) => {
+    const cc = COLO_COUNTRY[r.colo] || '';
+    const isBest = filter === 'all' && i === 0;
+    return `<tr><td>${i + 1}</td><td class="num ${isBest ? 'best' : ''}">${r.ip}</td><td class="num">${r.ms} ms</td>
+      <td><span class="country-cell">${flagSvg(cc)}<span class="num">${r.colo}</span></span></td>
+      <td>${isBest ? '<span class="dot-ok"></span>بهترین' : 'تمیز'}</td>
+      <td><button class="btn ghost sm" data-ip="${r.ip}" data-cc="${cc}">اعمال در تانل</button></td></tr>`;
+  }).join('');
+  $$('#sc-results [data-ip]').forEach(b => b.onclick = () => {
+    switchTab('tunnel');
+    $('#tun-end-mode').value = 'ip';
+    $('#tun-ip').hidden = false;
+    $('#tun-ip').value = b.dataset.ip;
+    buildTunnelCfg();
+    const cn = b.dataset.cc ? ` (${faRegion(b.dataset.cc)})` : '';
+    toast(`آیپی ${b.dataset.ip}${cn} در سازنده کانفیگ اعمال شد`);
+  });
+}
+$('#sc-filter').addEventListener('change', renderScanResults);
 $('#sc-start').onclick = async () => {
   if (state.scan.running) return;
   const n = +$('#sc-count').value;
   const conc = Math.max(1, Math.min(32, +$('#sc-conc').value || 12));
   const ips = randomCfIps(n);
-  state.scan = { running: true, abort: false };
+  state.scan = { running: true, abort: false, results: [] };
   $('#sc-start').disabled = true;
   $('#sc-stop').disabled = false;
-  const bar = $('#sc-bar'), stat = $('#sc-stat'), tbody = $('#sc-results');
-  tbody.innerHTML = '';
-  const results = [];
+  const bar = $('#sc-bar'), stat = $('#sc-stat');
+  bar.style.width = '0';
+  $('#sc-results').innerHTML = '';
+  const results = state.scan.results;
   let done = 0, t0 = Date.now();
+  const wantRegion = state.settings?.exitRegion || 'auto';
   async function worker() {
     while (!state.scan.abort && ips.length) {
       const ip = ips.pop();
@@ -463,23 +545,22 @@ $('#sc-start').onclick = async () => {
     }
   }
   await Promise.all(Array.from({ length: conc }, worker));
-  results.sort((a, b) => a.ms - b.ms);
+  // اولویت با منطقه‌ی انتخاب‌شده، بعد تأخیر
+  if (wantRegion !== 'auto') {
+    results.sort((a, b) => (COLO_COUNTRY[b.colo] === wantRegion) - (COLO_COUNTRY[a.colo] === wantRegion) || a.ms - b.ms);
+  } else {
+    results.sort((a, b) => a.ms - b.ms);
+  }
   state.scan.running = false;
   $('#sc-start').disabled = false;
   $('#sc-stop').disabled = true;
-  stat.textContent = state.scan.abort ? `اسکن متوقف شد — ${results.length} آیپی تمیز از ${done} تست` : `اسکن کامل شد — ${results.length} آیپی تمیز از ${n} تست`;
-  tbody.innerHTML = results.length
-    ? results.map((r, i) => `<tr><td>${i + 1}</td><td class="num ${i === 0 ? 'best' : ''}">${r.ip}</td><td class="num">${r.ms} ms</td><td class="num">${r.colo}</td><td>${i === 0 ? '🟢 بهترین' : 'تمیز'}</td>
-        <td><button class="btn ghost sm" data-ip="${r.ip}">اعمال در تانل</button></td></tr>`).join('')
-    : `<tr><td colspan="6" class="empty">آیپی تمیزی پیدا نشد — دوباره با تعداد بیشتر تست کن.</td></tr>`;
-  $$('#sc-results [data-ip]').forEach(b => b.onclick = () => {
-    switchTab('tunnel');
-    $('#tun-end-mode').value = 'ip';
-    $('#tun-ip').hidden = false;
-    $('#tun-ip').value = b.dataset.ip;
-    buildTunnelCfg();
-    toast(`آیپی ${b.dataset.ip} در سازنده کانفیگ اعمال شد ✓`);
-  });
+  const inRegion = wantRegion !== 'auto' ? results.filter(r => COLO_COUNTRY[r.colo] === wantRegion).length : results.length;
+  stat.textContent = (state.scan.abort ? 'اسکن متوقف شد' : 'اسکن کامل شد')
+    + ` — ${results.length} آیپی تمیز از ${done} تست`
+    + (wantRegion !== 'auto' ? ` · ${inRegion} مورد در منطقه‌ی ${faRegion(wantRegion)}` : '');
+  const sel = $('#sc-filter');
+  sel.value = (wantRegion !== 'auto' && [...sel.options].some(o => o.value === wantRegion)) ? wantRegion : 'all';
+  renderScanResults();
 };
 $('#sc-stop').onclick = () => { state.scan.abort = true; };
 
