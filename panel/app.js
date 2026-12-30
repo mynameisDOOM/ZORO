@@ -630,3 +630,18 @@ $('#bk-import').addEventListener('change', async e => {
   } catch { toast('فایل نامعتبر است', 'err'); }
   e.target.value = '';
 });
+
+/* تم روشن و راهنما */
+(() => {
+  const st = document.createElement('style');
+  st.textContent = 'html.light{filter:invert(1) hue-rotate(180deg);background:#000}html.light img,html.light canvas,html.light svg{filter:invert(1) hue-rotate(180deg)}.zx{position:fixed;left:12px;bottom:80px;z-index:999;display:flex;gap:6px}.zx button{width:38px;height:38px;border-radius:50%;border:1px solid #2bfb8f;background:#081009;color:#fff}.zd{max-width:420px;border-radius:14px;padding:20px;line-height:2;direction:rtl}';
+  const box = document.createElement('div'); box.className = 'zx';
+  box.innerHTML = '<button title="تم">◐</button><button title="راهنما">؟</button>';
+  const help = document.createElement('dialog'); help.className = 'zd';
+  help.innerHTML = '<b>شروع سریع</b><br>۱. در تب کاربران اکانت بساز.<br>۲. کانفیگ یا QR را در کلاینت وارد کن.<br>۳. لوکیشن خروج را از بات انتخاب کن.<br><b>اصطلاحات</b><br>UUID: شناسه‌ی اکانت<br>لینک اشتراک: آدرسی که کانفیگ‌ها را به کلاینت می‌دهد<br>PROXY IP: مسیر کمکی برای سایت‌های پشت کلادفلر<br><form method="dialog"><button>بستن</button></form>';
+  document.head.append(st); document.body.append(box, help);
+  const set = v => document.documentElement.classList.toggle('light', v);
+  try { set(localStorage.getItem('zoro-light') === '1'); } catch {}
+  box.children[0].onclick = () => { const v = !document.documentElement.classList.contains('light'); set(v); try { localStorage.setItem('zoro-light', v ? '1' : '0'); } catch {} };
+  box.children[1].onclick = () => help.showModal();
+})();
